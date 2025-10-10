@@ -15,10 +15,8 @@ using System.Windows.Media;
 using System.Windows.Shapes;
 using System.Xml.Linq;
 using WinAccessManager.Core.Models;
-//using Pin2.Models;
-//using Pin2.Services;
-//using Pin2.Views;
-
+using WinAccessManager.Core.Services;
+using WinAccessManager.UI.Views;
 
 namespace WinAccessManager.UI.ViewModels
 {
@@ -64,22 +62,39 @@ namespace WinAccessManager.UI.ViewModels
         // --------------------
         // Конструкторы
         // --------------------
+        /// <summary>
+        /// Конструктор со всеми полями - нужен для создания FileItemViewModel'ов
+        /// </summary>
+        /// <param name="fileExplorerViewModel">ViewModel проводника файлов</param>
+        /// <param name="isExpanded">Флаг: развернут ли элемент узла.</param>
+        /// <param name="hasDummyChild">Флаг: наличие дочернего элемента-заглушки</param>
+        /// <param name="name">Отображаемое имя узла</param>
+        /// <param name="size">Размер в КБ</param>
+        /// <param name="modifiedDate">Дата последнего изменения</param>
+        /// <param name="type">Тип элемента (enum FileItemType)</param>
+        /// <param name="fullPath">Полный путь к директории или файлу</param>
         public FileItemViewModel(FileExplorerViewModel fileExplorerViewModel, bool isExpanded, bool hasDummyChild, string name, long size, DateTime modifiedDate, FileItemType type, string fullPath)
         {
             _parentViewModel = fileExplorerViewModel;
+            Type = type;
             IsExpanded = isExpanded;
             HasDummyChild = hasDummyChild;
             Name = name;
             Size = size;
             ModifiedDate = modifiedDate;
-            Type = type;
             FullPath = fullPath;
-            //(OwnerName, OwnerSid) = PermissionService.GetOwner(fullPath);
+            (OwnerName, OwnerSid) = PermissionService.GetOwner(fullPath);
             IsChecked = false; 
 
             Icon = Helpers.IconExtractor.GetSmallIcon(fullPath);
         }
-        //Этот констурктор для TreeView(чтобы не грузить то, что не надо)
+        /// <summary>
+        /// Этот констурктор для TreeView
+        /// Используется только для ленивой загрузки — чтобы не подгружать лишние данные
+        /// </summary>
+        /// <param name="fileExplorerViewModel">ViewModel проводника файлов</param>
+        /// <param name="name">Отображаемое имя узла</param>
+        /// <param name="fullPath">Полный путь к директории или файлу</param>
         public FileItemViewModel(FileExplorerViewModel fileExplorerViewModel, string name, string fullPath)
         {
             _parentViewModel = fileExplorerViewModel;
@@ -91,7 +106,15 @@ namespace WinAccessManager.UI.ViewModels
         // --------------------
         // Методы измененияя состояния
         // --------------------
-        // Метод для обработки изменения чекбокса
+        /// <summary>
+        /// Обработчик изменения состояния чекбокса элемента
+        /// Добавляет или удаляет элемент из списка выбранных в FileExplorerViewModel
+        /// </summary>
+        /// <param name="value">
+        /// Новое состояние чекбокса: 
+        /// <c>true</c> — элемент отмечен и добавляется в выборку; 
+        /// <c>false</c> — элемент снимается с отметки и удаляется из выборки.
+        /// </param>
         partial void OnIsCheckedChanged(bool value)
         {
             if (value)
@@ -105,18 +128,26 @@ namespace WinAccessManager.UI.ViewModels
                 _parentViewModel.RemoveFromSelection(this);
             }
         }
-
+        /// <summary>
+        /// Обработчик клика по элементу в UI
+        /// </summary>
+        /// <param name="value"></param>
         partial void OnIsSelectedChanging(bool value)
         {
             if (value)
             {
+                if (this.Type == FileItemType.File)
+                {
+                    return;
+                }
                 // Для корневого элемента "Мой компьютер" показываем список дисков
                 if (this.Type == FileItemType.Computer)
                 {
                     LoadDrivesListAsync(); // Загружаем диски в ListView
+                    ChangePathInFileExplorerViewModel(""); //Это не загрузит диски в ListView ибо в FileExplorerViewModelне будет вызван LoadDrives
+                    //проверь почему
                     return;
                 }
-
                 // Для дисков и папок показываем их содержимое
                 if (this.Type == FileItemType.Drive || this.Type == FileItemType.Directory)
                 {
@@ -125,7 +156,11 @@ namespace WinAccessManager.UI.ViewModels
                 }
             }
         }
-
+        /// <summary>
+        /// Обработчик развертывания элемента в UI
+        /// При первом открытии узла запускает асинхронную загрузку дочерних элементов.
+        /// </summary>
+        /// <param name="value"></param>
         partial void OnIsExpandedChanged(bool value)
         {
             if (value && !_isLoaded)
@@ -140,23 +175,37 @@ namespace WinAccessManager.UI.ViewModels
         // --------------------
         // Методы загрузки 
         // --------------------
-
+        /// <summary>
+        /// Загружает дочерние директории и файлы по указаному пути.
+        /// Передает список загруженых элементов в FileExplorerViewModel
+        /// для отображения этого списка в ListView
+        /// </summary>
+        /// <param name="path">Полный путь элемента детей которого надо загрузить</param>
         private async void LoadFilesListAsync(string path)
         {
+            if (this.Type == FileItemType.File) return;
             var files = await LoadFilesListInCurrentFolderAsync(path);
             _parentViewModel.FilesListInCurrentTreeView = files;
         }
-        
 
-        // Метод для загрузки дисков в ListView
+        /// <summary>
+        /// Загружает диски.
+        /// Передает список загруженых дисков в FileExplorerViewModel
+        /// для отображения этого списка в ListView
+        /// </summary>
         private async void LoadDrivesListAsync()
         {
-            var drivesList = await LoadDrivesInCurrentFolderAsync();
+            var drivesList = await LoadDrives();
             _parentViewModel.FilesListInCurrentTreeView = drivesList;
         }
 
-        // FileItemViewModel с Fullpath="Мой компьютер" не существует в ОС - пришлось сделать этот метод чтобы при нажатии на FileItemViewModel Мой компьютер" в ListView выводиилсь диски
-        private async Task<ObservableCollection<FileItemViewModel>> LoadDrivesInCurrentFolderAsync()
+        /// <summary>
+        /// Загружает все доступные диски
+        /// </summary>
+        /// <returns></returns>
+        // FileItemViewModel с Fullpath="Мой компьютер" не существует в ОС - пришлось сделать этот метод
+        //чтобы при нажатии на FileItemViewModel Мой компьютер" в ListView выводились диски
+        private async Task<ObservableCollection<FileItemViewModel>> LoadDrives()
         {
             await Task.Delay(50); // задержка для стабильности
             ObservableCollection<FileItemViewModel> list = new();
@@ -168,7 +217,7 @@ namespace WinAccessManager.UI.ViewModels
                     fileExplorerViewModel: _parentViewModel,
                     isExpanded: false,
                     hasDummyChild: false, // для ListView не нужна заглушка
-                    name: $"{drive.Name} ({drive.DriveType})",
+                    name: $"{drive.Name}",
                     size: drive.IsReady ? drive.TotalSize : 0,
                     modifiedDate: DateTime.MinValue,
                     type: FileItemType.Drive,
@@ -180,6 +229,12 @@ namespace WinAccessManager.UI.ViewModels
 
             return list;
         }
+        /// <summary>
+        /// Загружает дочерние элменты FileIteViewModel'а 
+        /// Срабатывает при раскрытии элемента TreeView в UI 
+        /// или нажатии на элемент в ListView(через FileExplorerViewModel.FindAndSelectByPath())
+        /// </summary>
+        /// <returns></returns>
         //Метод для TreeView 
         public async Task LoadChildrenAsync()
         {
@@ -198,9 +253,6 @@ namespace WinAccessManager.UI.ViewModels
 
             try
             {
-                // Проверяем, что это не Computer тип
-                if (Type == FileItemType.Computer) return;
-
                 // Для дисков проверяем готовность
                 if (Type == FileItemType.Drive)
                 {
@@ -259,6 +311,12 @@ namespace WinAccessManager.UI.ViewModels
                 _isLoaded = true;
             }
         }
+        /// <summary>
+        /// Загружает дочерние директории и файлы
+        /// чтобы затем их отобразить в 
+        /// </summary>
+        /// <param name="folderPath"></param>
+        /// <returns>Возвращает ObservableCollection<FileItemViewModel> в котором дочерние папки и файлы аргумента метода </returns>
         //Метод для ListView
         private async Task<ObservableCollection<FileItemViewModel>> LoadFilesListInCurrentFolderAsync(string folderPath)
         {
@@ -289,13 +347,12 @@ namespace WinAccessManager.UI.ViewModels
             }
             catch (UnauthorizedAccessException)
             {
-                
+                //добавь логирование
             }
             catch (Exception ex)
             {
-                
+                //добавь логирование
             }
-
             foreach (FileInfo file in dir.GetFiles()) // Получаем файлы
             {
                 var attributes = File.GetAttributes(file.FullName);
@@ -313,12 +370,15 @@ namespace WinAccessManager.UI.ViewModels
                                                                         type: FileItemType.File,
                                                                         fullPath: file.FullName
                                                                         );
-
                 list.Add(fileItem);
             }
 
             return list;
         }
+        /// <summary>
+        /// Меняет CurrentPath в FileExplorerView
+        /// </summary>
+        /// <param name="newPath">Новый путь</param>
         private void ChangePathInFileExplorerViewModel(string newPath)
         {
             //WeakReferenceMessenger.Default.Send(new UpdatePathMessage(newPath, _parentViewModel));
@@ -331,24 +391,24 @@ namespace WinAccessManager.UI.ViewModels
         /// <summary>
         /// просто метод для теста 
         /// </summary>
-        [RelayCommand]
-        private void MessageBoxRights()
-        {
-            DirectoryInfo dirInfo = new DirectoryInfo(this.FullPath);
-            DirectorySecurity dirSecurity = dirInfo.GetAccessControl();
+        //[RelayCommand]
+        //private void MessageBoxRights()
+        //{
+        //    DirectoryInfo dirInfo = new DirectoryInfo(this.FullPath);
+        //    DirectorySecurity dirSecurity = dirInfo.GetAccessControl();
 
-            AuthorizationRuleCollection rules = dirSecurity.GetAccessRules(true, true, typeof(System.Security.Principal.NTAccount));
+        //    AuthorizationRuleCollection rules = dirSecurity.GetAccessRules(true, true, typeof(System.Security.Principal.NTAccount));
 
-            Console.WriteLine("Права на папку:");
-            foreach (FileSystemAccessRule rule in rules)
-            {
-                MessageBox.Show($"Пользователь/Группа: {rule.IdentityReference.Value}");
-                MessageBox.Show($"Права: {rule.FileSystemRights}");
-                MessageBox.Show($"Тип доступа: {rule.AccessControlType}");
-                MessageBox.Show($"Наследуемо: {rule.IsInherited}");
-                MessageBox.Show("----");
-            }
-        }
+        //    Console.WriteLine("Права на папку:");
+        //    foreach (FileSystemAccessRule rule in rules)
+        //    {
+        //        MessageBox.Show($"Пользователь/Группа: {rule.IdentityReference.Value}");
+        //        MessageBox.Show($"Права: {rule.FileSystemRights}");
+        //        MessageBox.Show($"Тип доступа: {rule.AccessControlType}");
+        //        MessageBox.Show($"Наследуемо: {rule.IsInherited}");
+        //        MessageBox.Show("----");
+        //    }
+        //}
 
 
 
@@ -364,7 +424,16 @@ namespace WinAccessManager.UI.ViewModels
         //    };
         //    window.Show();
         //}
-
+        [RelayCommand]
+        private void OpenRightsWindow()
+        {
+            FilePermissionsViewModel vm = new FilePermissionsViewModel(this.FullPath, this.Type);
+            var window = new FilePermissionsWindow()
+            {
+                DataContext = vm
+            };
+            window.Show();
+        }
         //[RelayCommand]
         //private void OpenVulnerabilities()
         //{

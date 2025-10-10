@@ -19,7 +19,7 @@
         <converters:IntToVisibilityConverter x:Key="IntToVisibilityConverter"/>
         <!-- Контекстное меню для одного элемента -->
         <ContextMenu x:Key="SingleItemContextMenu">
-            <MenuItem Header="Разрешения файла" Command="{Binding OpenRightsWindow2Command}" />
+            <MenuItem Header="Разрешения файла" Command="{Binding OpenRightsWindowCommand}" />
             <MenuItem Header="Анализировать уязвимости" Command="{Binding DataContext.OpenMultiFileVulnerabilitiesWindowCommand, 
                    RelativeSource={RelativeSource AncestorType=ListView}}" />
             <Separator />
@@ -121,8 +121,10 @@
             <ListView Grid.Column="2" 
               ItemsSource="{Binding FilesListInCurrentTreeView}" 
               SelectedItem="{Binding SelectedFolder, Mode=TwoWay}"
-              SelectionMode="Single"
-              helpers:GridViewColumnSizer.AutoSizeColumns="True">
+              SelectionMode="Single">
+                <!--helpers:GridViewColumnSizer.AutoSizeColumns="True"-->
+              <!--AI слоп не помог автоматов выравнивать размер колонок по размеру окна-->         
+              
                 <ListView.ItemContainerStyle>
                     <Style TargetType="ListViewItem" BasedOn="{StaticResource CheckboxListViewItemStyle}"/>
                 </ListView.ItemContainerStyle>

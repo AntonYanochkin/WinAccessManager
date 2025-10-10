@@ -1,0 +1,37 @@
+﻿<Window x:Class="WinAccessManager.UI.Views.ManageAclViews.EditInhertanceWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:WinAccessManager.UI.Views.ManageAclViews"
+        xmlns:selectors="clr-namespace:WinAccessManager.UI.Resources.Selectors"
+        xmlns:converters="clr-namespace:WinAccessManager.UI.Resources.Converters"
+        mc:Ignorable="d"
+        Title="EditInhertanceWindow" Height="450" Width="800">
+    <Window.Resources>
+        <converters:EnumToBoolConverter x:Key="EnumToBoolConverter" />
+    </Window.Resources>
+
+    <Grid>
+        <StackPanel Margin="20" VerticalAlignment="Center">
+
+            <TextBlock Text="Выберите действие с унаследованными правами:" 
+               FontSize="16" FontWeight="Bold" Margin="0,0,0,10"/>
+
+            <RadioButton Content="Включить наследование (EnableInheritance)" 
+         Margin="0,5"
+         IsChecked="{Binding SelectedInheritanceAction, Mode=TwoWay, Converter={StaticResource EnumToBoolConverter}, ConverterParameter=EnableInheritance}" />
+
+            <RadioButton Content="Удалить все унаследованные права (RemoveInherited)" 
+         Margin="0,5"
+         IsChecked="{Binding SelectedInheritanceAction, Mode=TwoWay, Converter={StaticResource EnumToBoolConverter}, ConverterParameter=RemoveInherited}" />
+
+            <RadioButton Content="Сделать унаследованные права явными (PreserveAsExplicit)" 
+         Margin="0,5"
+         IsChecked="{Binding SelectedInheritanceAction, Mode=TwoWay, Converter={StaticResource EnumToBoolConverter}, ConverterParameter=PreserveAsExplicit}" />
+
+            <Button Content="Применить" Width="100" Height="30" Margin="0,15,0,0"
+            HorizontalAlignment="Left" Command ="{Binding EditInheritanceCommand}"/>
+        </StackPanel>
+    </Grid>
+</Window>

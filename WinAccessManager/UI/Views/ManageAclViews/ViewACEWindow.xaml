@@ -1,0 +1,186 @@
+﻿<Window x:Class="WinAccessManager.UI.Views.ManageAclViews.ViewACEWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:WinAccessManager.UI.Views.ManageAclViews"
+        xmlns:selectors="clr-namespace:WinAccessManager.UI.Resources.Selectors"
+        mc:Ignorable="d"
+        Title="ViewACEPermission" Height="450" Width="800">
+
+    <Window.Resources>
+        <!--Отключил возможность нажимать на чекбоксы-->
+        <Style TargetType="CheckBox">
+            <Setter Property="IsHitTestVisible" Value="False"/>
+        </Style>
+
+
+        <BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
+        <DataTemplate x:Key="FileTemplate">
+            <Grid >
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="5*"/>
+                    <ColumnDefinition Width="5*"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0">
+
+                    <Label Content="Обычные разрешения:" FontWeight="Bold" Margin="0,10,0,0"/>
+                    <CheckBox Content="Полный доступ" IsChecked="{Binding FullControl, Mode=TwoWay}" />
+                    <CheckBox Content="Изменение" IsChecked="{Binding Modify, Mode=TwoWay}" />
+                    <CheckBox Content="Чтение и выполнение" IsChecked="{Binding ReadAndExecute, Mode=TwoWay}" />
+                    <CheckBox Content="Чтение" IsChecked="{Binding Read, Mode=TwoWay}" />
+                    <CheckBox Content="Запись" IsChecked="{Binding Write, Mode=TwoWay}" />
+                    <Label Content="Расширенные разрешения:" FontWeight="Bold" Margin="0,10,0,0"/>
+                    <CheckBox Content="Транзит (Traverse Folder / Execute File)" IsChecked="{Binding Traverse, Mode=TwoWay}" />
+                    <CheckBox Content="Чтение атрибутов" IsChecked="{Binding ReadAttributes, Mode=TwoWay}" />
+                    <CheckBox Content="Чтение расширенных атрибутов" IsChecked="{Binding ReadExtendedAttributes, Mode=TwoWay}" />
+                    <CheckBox Content="Запись атрибутов" IsChecked="{Binding WriteAttributes, Mode=TwoWay}" />
+                    <CheckBox Content="Запись расширенных атрибутов" IsChecked="{Binding WriteExtendedAttributes, Mode=TwoWay}" />
+                    <CheckBox Content="Удаление" IsChecked="{Binding Delete, Mode=TwoWay}" />
+                    <CheckBox Content="Чтение разрешений" IsChecked="{Binding ReadPermissions, Mode=TwoWay}" />
+                    <CheckBox Content="Изменение разрешений" IsChecked="{Binding ChangePermissions, Mode=TwoWay}" />
+                    <CheckBox Content="Назначение владельца" IsChecked="{Binding TakeOwnership, Mode=TwoWay}" />
+                    <CheckBox Content="Синхронизация" IsChecked="{Binding Synchronize, Mode=TwoWay}" />
+                </StackPanel>
+
+            </Grid>
+        </DataTemplate>
+
+        <DataTemplate x:Key="FolderTemplate">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="5*"/>
+                    <ColumnDefinition Width="5*"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0">
+                    <Label Content="Обычные разрешения:" FontWeight="Bold" Margin="0,10,0,0"/>
+                    <CheckBox Content="Полный доступ" IsChecked="{Binding FullControl, Mode=TwoWay}" />
+                    <CheckBox Content="Изменение" IsChecked="{Binding Modify, Mode=TwoWay}" />
+                    <CheckBox Content="Чтение и выполнение" IsChecked="{Binding ReadAndExecute, Mode=TwoWay}" />
+                    <CheckBox Content="Чтение" IsChecked="{Binding Read, Mode=TwoWay}"/>
+                    <CheckBox Content="Запись" IsChecked="{Binding Write, Mode=TwoWay}" />
+                    <Label Content="Специальные разрешения для папок:" FontWeight="Bold" Margin="0,10,0,0"/>
+                    <CheckBox Content="Список содержимого папки" IsChecked="{Binding ListDirectory, Mode=TwoWay}" />
+                    <CheckBox Content="Создание файлов" IsChecked="{Binding CreateFiles, Mode=TwoWay}" />
+                    <CheckBox Content="Создание папок" IsChecked="{Binding CreateFolders, Mode=TwoWay}" />
+                    <CheckBox Content="Удаление подпапок и файлов" IsChecked="{Binding DeleteSubfoldersAndFiles, Mode=TwoWay}" />
+                    <Label Content="Расширенные разрешения:" FontWeight="Bold" Margin="0,10,0,0"/>
+                    <CheckBox Content="Транзит (Traverse Folder / Execute File)" IsChecked="{Binding Traverse, Mode=TwoWay}" />
+                    <CheckBox Content="Чтение атрибутов" IsChecked="{Binding ReadAttributes, Mode=TwoWay}" />
+                    <CheckBox Content="Чтение расширенных атрибутов" IsChecked="{Binding ReadExtendedAttributes, Mode=TwoWay}" />
+                    <CheckBox Content="Запись атрибутов" IsChecked="{Binding WriteAttributes, Mode=TwoWay}" />
+                    <CheckBox Content="Запись расширенных атрибутов" IsChecked="{Binding WriteExtendedAttributes, Mode=TwoWay}" />
+                    <CheckBox Content="Удаление" IsChecked="{Binding Delete, Mode=TwoWay}" />
+                    <CheckBox Content="Чтение разрешений" IsChecked="{Binding ReadPermissions, Mode=TwoWay}" />
+                    <CheckBox Content="Изменение разрешений" IsChecked="{Binding ChangePermissions, Mode=TwoWay}" />
+                    <CheckBox Content="Назначение владельца" IsChecked="{Binding TakeOwnership, Mode=TwoWay}" />
+                    <CheckBox Content="Синхронизация" IsChecked="{Binding Synchronize, Mode=TwoWay}" />
+                </StackPanel>
+                <StackPanel Margin="20" Grid.Column="1">
+                    <!-- Flags -->
+                    <GroupBox Header="Inheritance Flags" Margin="0 0 0 10">
+                        <StackPanel>
+                            <CheckBox Content="ObjectInherit (Файлы)" IsChecked="{Binding IsInheritedByChildFiles, Mode=TwoWay}" Name="chkObjectInherit"/>
+                            <CheckBox Content="ContainerInherit (Папки)"  IsChecked="{Binding IsInheritedByChildDirectories, Mode=TwoWay}" Name="chkContainerInherit"/>
+                        </StackPanel>
+                    </GroupBox>
+
+                    <GroupBox Header="Propagation Flags" Margin="0 0 0 10">
+                        <StackPanel>
+                            <CheckBox Content="NoPropagateInherit (1 уровень)" IsChecked="{Binding NoPropagate, Mode=TwoWay}" Name="chkNoPropagate"/>
+                            <CheckBox Content="InheritOnly (Только унаследованные)" IsChecked="{Binding InheritOnly, Mode=TwoWay}" Name="chkInheritOnly"/>
+                        </StackPanel>
+                    </GroupBox>
+
+
+                </StackPanel>
+            </Grid>
+
+        </DataTemplate>
+
+        <selectors:AccessRightsTemplateSelector 
+x:Key="AccessRightsTemplateSelector"
+FileTemplate="{StaticResource FileTemplate}"
+FolderTemplate="{StaticResource FolderTemplate}" />
+    </Window.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
+        <Grid>
+            <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Grid.Row="0">
+                    <Grid Margin="10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <GroupBox Header="Общая информация" Grid.Row="0">
+                            <UniformGrid Columns="2" Margin="10">
+                                <TextBlock Text="Имя файла:" FontWeight="Bold"/>
+                                <TextBlock Text="{Binding FullPath}"/>
+                                <TextBlock Text="Тип правила:" FontWeight="Bold"/>
+                                <TextBlock Text="{Binding DemyOrAllowType}"/>
+                                <TextBlock Text="Principal:" FontWeight="Bold"/>
+                                <TextBlock>
+                    <Run Text="{Binding User.Name}" />
+                    <Run Text=":" />
+                    <Run Text="{Binding User.Sid}" />
+                                </TextBlock>
+                                <TextBlock Text="Тип объекта:" FontWeight="Bold"/>
+                                <TextBlock Text="{Binding FileType}"/>
+                            <TextBlock Text="Владелец:" FontWeight="Bold"/>
+                            <TextBlock>
+                                <Run Text="{Binding OwnerName}" />
+                                <Run Text=":" />
+                                <Run Text="{Binding OwnerSid}" />
+                            </TextBlock>
+                            <!--<TextBlock Text="Последнее изменение:" FontWeight="Bold"/>
+                                <TextBlock Text="{Binding LastModified}"/>-->
+                            </UniformGrid>
+                        </GroupBox>
+
+                        <StackPanel Grid.Row="1"
+                    Visibility="{Binding Inherited, Converter={StaticResource BoolToVisibilityConverter}}"
+                    Margin="0,10,0,10">
+                            <TextBlock Text="Наследование прав" 
+                       Foreground="Gray" 
+                       FontWeight="Bold" 
+                       FontSize="14" 
+                       Margin="0,0,0,4"/>
+                            <StackPanel Orientation="Horizontal" Margin="10,0,0,2">
+                                <TextBlock Text="Источник: " FontWeight="Bold"/>
+                                <TextBlock Text="{Binding InheritedFrom}" Foreground="DarkSlateGray"/>
+                                <!--<TextBlock Text="D:" Foreground="DarkSlateGray"/>-->
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="10,0,0,2">
+                                <StackPanel.Style>
+                                    <Style TargetType="StackPanel">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding FileType}" Value="File">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </StackPanel.Style>
+
+                                <TextBlock Text="Тип наследования: " FontWeight="Bold"/>
+                                <TextBlock Text="{Binding InheritanceDescription}" Foreground="DarkSlateGray"/>
+                            </StackPanel>
+                    </StackPanel>
+                    <!--Права доступа чекбоксы-->
+                    <StackPanel Grid.Row="2">
+                    <ContentControl Margin="10 0 0 0"
+                                Content="{Binding }"
+                                ContentTemplateSelector="{StaticResource AccessRightsTemplateSelector}" />
+                    </StackPanel>
+                </Grid>
+            </ScrollViewer>
+        </Grid>
+    </ScrollViewer>
+</Window>

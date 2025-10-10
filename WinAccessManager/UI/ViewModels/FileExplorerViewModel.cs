@@ -11,6 +11,7 @@ using System.Text;
 using System.Threading.Tasks;
 using WinAccessManager.Core.Models;
 using WinAccessManager.UI.Services;
+using WinAccessManager.UI.Views;
 
 namespace WinAccessManager.UI.ViewModels
 {
@@ -40,10 +41,10 @@ namespace WinAccessManager.UI.ViewModels
         // Свойства для выбора элементов и  выбранных элементов
 
         [ObservableProperty]
-        private ObservableCollection<FileItemViewModel> selectedItems = new();
+        private ObservableCollection<FileItemViewModel> _selectedItems = new();
 
         [ObservableProperty]
-        private int selectedItemsCount;
+        private int _selectedItemsCount;
 
 
         // --------------------
@@ -58,38 +59,42 @@ namespace WinAccessManager.UI.ViewModels
         // --------------------
         // Конструкторы
         // --------------------
-
+        /// <summary>
+        /// Инициализирует FileExplorerViewModel, подписывается на изменения пути и загружает список дисков 
+        /// </summary>
         public FileExplorerViewModel()
         {
-            //WeakReferenceMessenger.Default.Register<UpdatePathMessage>(this, (_, message) =>
-            //{
-            //    if(message.TargetViewModel == this)
-            //    {
-            //        this.CurrentPath = message.NewPath;
-            //    }
-            //});
             //Подписываемся на событие из Service.PathMessenger 
             PathMessenger.PathChanged += OnPathChanged;
-
             // Это метод-обработчик, который будет вызван при срабатывании события
             // PathMessenger.PathChanged += (newPath) => { this.CurrentPath = newPath; };
-            // Можно использовать и лямбда-выражение, но так понятнее
+            // Можно использовать и лямбда-выражение, но мне кажется так понятнее
             LoadDrives();
         }
 
         // --------------------
         // Методы для работы с selectedItems
         // --------------------
+        /// <summary>
+        /// Вызывается при изменении коллекции SelectedItems. 
+        /// Обновляет счетчик выбранных элементов и уведомляет UI об изменении зависимых свойств.
+        /// </summary>
+        /// <param name="value">Коллекция выбранных в UI элементов</param>
         // Обрабатывает переприсваивание selectedItems
         partial void OnSelectedItemsChanged(ObservableCollection<FileItemViewModel> value)
         {
             SelectedItemsCount = value?.Count ?? 0;
             //OnPropertyChanged сообщает WPF (или любому UI, который использует data binding), что  у свойства поменилось значение,
-            //надо обновить интерфейс
+            //и надо обновить интерфейс
             OnPropertyChanged(nameof(IsMultipleSelection)); 
             OnPropertyChanged(nameof(IsSingleSelection));
         }
-
+        /// <summary>
+        /// Добавляет новый FileItemViewModel в SelectedItems.
+        /// Срабатывает когда у FileItemViewModel'а IsChecked становится true.
+        /// Обновляет счетчик выбранных элементов и уведомляет UI об изменении зависимых свойств.
+        /// </summary>
+        /// <param name="item"></param>
         // Метод для добавления элемента в selectedItems
         public void AddToSelection(FileItemViewModel item)
         {
@@ -101,7 +106,12 @@ namespace WinAccessManager.UI.ViewModels
                 OnPropertyChanged(nameof(IsSingleSelection));
             }
         }
-
+        /// <summary>
+        /// Удаляет конкретный FileItemViewModel из SelectedItems.
+        /// Срабатывает когда у FileItemViewModel'а IsChecked становится из true в false.
+        /// Обновляет счетчик выбранных элементов и уведомляет UI об изменении зависимых свойств.
+        /// </summary>
+        /// <param name="item"></param>
         // Метод для удаления элемента из selectedItems
         public void RemoveFromSelection(FileItemViewModel item)
         {
@@ -113,7 +123,10 @@ namespace WinAccessManager.UI.ViewModels
                 OnPropertyChanged(nameof(IsSingleSelection));
             }
         }
-
+        /// <summary>
+        /// Очищает SelectedItems.
+        /// Обновляет счетчик выбранных элементов и уведомляет UI об изменении зависимых свойств.
+        /// </summary>
         // Метод для очистки всех выбранных элементов
         public void ClearSelectionMethod()
         {
@@ -135,12 +148,21 @@ namespace WinAccessManager.UI.ViewModels
         // --------------------
         // Методы для работы с UI 
         // --------------------
-
+        /// <summary>
+        /// Обновляет <see cref="CurrentPath"/> на FullPath того FileItem'а по которому кликнули.
+        /// сервис <c>PathMessenger</c> отправляет событие изменения пути.
+        /// </summary>
+        /// <param name="newPath">Новый путь к выбранной папке или диску.</param>
         //метод для обновления пути при выборе нового FileItemViewModel для UI  
         private void OnPathChanged(string newPath)
         {
             this.CurrentPath = newPath;
         }
+        /// <summary>
+        /// Вызывается при изменении <see cref="SelectedFolder"/>. 
+        /// Если аргумент не null - вызывает метод <see cref="FindAndSelectByPath"/>.
+        /// </summary>
+        /// <param name="value"></param>
         partial void OnSelectedFolderChanged(FileItemViewModel? value)
         {
             if (value != null)
@@ -148,25 +170,17 @@ namespace WinAccessManager.UI.ViewModels
                 _ = FindAndSelectByPath(value.FullPath);
             }
         }
-        //public FileItemViewModel? SelectedListItem
-        //{
-        //    get => _selectedListItem;
-        //    set
-        //    {
-        //        _selectedListItem = value;
-        //        OnPropertyChanged(nameof(SelectedListItem)); // если ты используешь ObservableObject
-        //        if (_selectedListItem != null)
-        //        {
-        //            _ = FindAndSelectByPath(_selectedListItem.FullPath); // просто вызываем метод
-        //        }
-        //    }
-        //}
 
-       
+
 
         // --------------------
         // Методы для загрузки файлов и папок
         // --------------------
+        /// <summary>
+        /// Создает корневой элемент "Мой компьютер" и загружает доступные диски.
+        /// Добавляет "Мой компьютер" в <see cref="FilesTreeView"/>.
+        /// Добавляет "Мой компьютер" в <see cref="FilesListInCurrentTreeView"/>.
+        /// </summary>
         private void LoadDrives()
         {
             // Создаем корневой элемент "Мой компьютер"
@@ -209,14 +223,16 @@ namespace WinAccessManager.UI.ViewModels
             FilesTreeView.Add(computerItem);
         }
 
+        /// <summary>
+        /// Ищет элемент путь к которому равен аргументу метода.
+        /// В процессе раскрывает TreeView и нажимает на искомый элемент загружая его детей в 
+        /// <see cref="FilesListInCurrentTreeView"/> и <see cref="FilesTreeView"/>
+        /// </summary>
+        /// <param name="path">Путь по которому надо найти папку/диск</param>
+        /// <returns></returns>
         //нету проверки на неход
         public async Task FindAndSelectByPath(string path)
         {
-
-            // Очищаем и перезагружаем дерево
-            FilesTreeView.Clear();
-            LoadDrives();
-
             // Если путь пустой, выбираем корневой элемент
             if (string.IsNullOrWhiteSpace(path))
             {
@@ -266,8 +282,8 @@ namespace WinAccessManager.UI.ViewModels
                     return;
                 }
 
-                // Загружаем детей текущего узла
-                await current.LoadChildrenAsync();
+                // Если узел хранит заглушку - загружаем детей текущего узла
+                if (current.HasDummyChild && current.Children.Count == 1) await current.LoadChildrenAsync();
                 if (i < pathParts.Length - 1) current.IsExpanded = true;
 
                 // Переходим на следующий уровень
@@ -284,54 +300,31 @@ namespace WinAccessManager.UI.ViewModels
         // Команды для UI
         // --------------------
 
-
+        /// <summary>
+        /// Выполняет поиск элемента по указанному пути
+        /// </summary>
+        /// <returns></returns>
         [RelayCommand]
         private async Task FindAndSelectByPathAsync()
         {
-            //if (string.IsNullOrWhiteSpace(CurrentPath))
-            //    return;
-
             //логика поиска и выделения по пути
             await FindAndSelectByPath(CurrentPath);
-            await Task.Delay(100); // временная заглушка
         }
 
 
 
-
-        //команда для массвого анализа выбранных файлов
-        //[RelayCommand]
-        //private void OpenMultiFileVulnerabilitiesWindow()
-        //{
-        //    // Проверяем, что есть выбранные элементы
-        //    if (SelectedItems == null || SelectedItems.Count == 0)
-        //    {
-        //        //delete
-        //        //System.Windows.MessageBox.Show("Не выбрано ни одного элемента для анализа.");
-        //        return;
-        //    }
-
-        //    // Создаем список путей выбранных файлов/папок
-        //    var selectedPaths = SelectedItems.Select(item => new KeyValuePair<string, FileItemType>(item.FullPath, item.Type)).ToList();
-
-        //    // Создаем ViewModel для окна уязвимостей с множественными файлами
-        //    // Здесь нужно будет создать конструктор, принимающий список путей
-        //    var vulnerabilitiesViewModel = new MultiFileVulnerabilitiesViewModel(selectedPaths);
-
-        //    var window = new MultiFileVulnerabilitiesWindow()
-        //    {
-        //        DataContext = vulnerabilitiesViewModel
-        //    };
-
-        //    window.Show();
-        //}
-        // Команда для очистки выбора
+        /// <summary>
+        /// Очищает <see cref="SelectedItems"/>
+        /// </summary>
         [RelayCommand]
         private void ClearSelection()
         {
             ClearSelectionMethod();
         }
 
+        /// <summary>
+        /// Выбирает (Добавляет в <see cref="SelectedItems"/>) все элементы из <see cref="FilesListInCurrentTreeView"/>
+        /// </summary>
         // Команда для выбора всех элементов
         [RelayCommand]
         private void SelectAll()
@@ -341,7 +334,9 @@ namespace WinAccessManager.UI.ViewModels
                 item.IsChecked = true;
             }
         }
-
+        /// <summary>
+        /// Инвертирует выбор элементов из <see cref="FilesListInCurrentTreeView"/>
+        /// </summary>
         // Команда для инвертирования выбора
         [RelayCommand]
         private void InvertSelection()
@@ -351,5 +346,7 @@ namespace WinAccessManager.UI.ViewModels
                 item.IsChecked = !item.IsChecked;
             }
         }
+     
+        
     }
 }
