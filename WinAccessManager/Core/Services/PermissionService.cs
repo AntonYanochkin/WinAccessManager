@@ -316,5 +316,30 @@ namespace WinAccessManager.Core.Services
             }
             SetAccessControlList(path, security);
         }
+        /// <summary>
+        /// Идиотский метод
+        /// Получает безопасный набор прав из текущих прав
+        /// </summary>
+        public static FileSystemRights GetSafeRights(FileSystemRights currentRights,
+            FileSystemRights safeRights, FileSystemRights dangerousRights)
+        {
+            //// Если это Full Control, заменяем на безопасные права
+            //if (currentRights.HasFlag(FileSystemRights.FullControl))
+            //{
+            //    return safeRights; // Возвращаем только безопасные права
+            //}
+
+            //// Убираем опасные права из текущих
+            //var result = currentRights & ~dangerousRights;
+            FileSystemRights result = safeRights;
+            // Если после удаления опасных прав ничего не осталось, 
+            // возвращаем минимальные безопасные права
+            if (result == 0)
+            {
+                return FileSystemRights.Read | FileSystemRights.ReadAndExecute;
+            }
+
+            return result;
+        }
     }
 }

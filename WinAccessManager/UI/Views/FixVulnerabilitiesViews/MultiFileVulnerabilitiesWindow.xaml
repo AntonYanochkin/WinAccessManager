@@ -1,0 +1,280 @@
+﻿<Window x:Class="WinAccessManager.UI.Views.FixVulnerabilitiesViews.MultiFileVulnerabilitiesWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:WinAccessManager.UI.Views.FixVulnerabilitiesViews"
+        xmlns:converters="clr-namespace:WinAccessManager.UI.Resources.Converters"
+        mc:Ignorable="d"
+        Title="MultiFileVulnerabilitiesWindow" Height="450" Width="800">
+    <!--<Window.DataContext>
+        <vm:MultiFileVulnerabilitiesViewModel/>
+    </Window.DataContext>-->
+    <!--<Window.DataContext>
+        <vm:MultiFileVulnerabilitiesViewModel/>
+    </Window.DataContext>-->
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
+        <converters:InverseBoolToVisibilityConverter x:Key="InverseBooleanConverter"/>
+    </Window.Resources>
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Заголовок -->
+        <TextBlock Grid.Row="0" Text="Анализ выбранных элементов" 
+                   FontSize="16" FontWeight="Bold" Margin="0,0,0,10"/>
+
+        <!-- Список выбранных элементов -->
+        <GroupBox Grid.Row="1" Header="Выбранные элементы для анализа" Margin="0,0,0,10">
+            <ScrollViewer MaxHeight="150" VerticalScrollBarVisibility="Auto">
+                <ItemsControl ItemsSource="{Binding SelectedItems}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal" Margin="5,2">
+                                <TextBlock Text="{Binding Value}" FontWeight="Bold" MinWidth="60"/>
+                                <TextBlock Text=": " />
+                                <TextBlock Text="{Binding Key}" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </GroupBox>
+
+        <!-- Настройки анализа -->
+        <!-- Настройки анализа -->
+        <GroupBox Grid.Row="2" Header="Настройки анализа" Margin="0,0,0,10">
+            <StackPanel>
+
+                <!-- Рекурсивный анализ -->
+                <CheckBox Name="RecursiveAnalysisCheckBox" 
+                  IsChecked="{Binding IsRecursiveAnalysis, Mode=TwoWay}"
+                  Content="Рекурсивный анализ папок" 
+                  Margin="5"/>
+
+                <TextBlock Text="При включении этой опции будут проанализированы все файлы и подпапки внутри выбранных папок"
+                   FontStyle="Italic" Foreground="Gray" Margin="25,0,5,10"/>
+
+                <!-- Разделитель -->
+                <Separator Margin="5"/>
+
+                <!-- Выбор анализаторов -->
+                <TextBlock Text="Выберите анализаторы для проверки:" FontWeight="Bold" Margin="5,5,5,5"/>
+
+                <StackPanel Margin="10,0,0,0">
+                    <CheckBox Content="Анализ конфигурационных файлов"
+                      IsChecked="{Binding ConfigFileVulnerabilityAnalyzer, Mode=TwoWay}" />
+
+                    <CheckBox Content="Избыточные права (Everyone, Authenticated Users)"
+                      IsChecked="{Binding ExcessiveAccessForCommonGroupsVulnerabilityAnalyzer, Mode=TwoWay}" />
+
+                    <!--<CheckBox Content="Права на корень диска"
+                      IsChecked="{Binding PublicRootFolderVulnerabilityAnalyzer, Mode=TwoWay}" />-->
+
+                    <!--<CheckBox Content="Проверка реестра"
+                      IsChecked="{Binding RegistryVulnerabilityAnalyzer, Mode=TwoWay}" />-->
+
+                    <CheckBox Content="Временные каталоги пользователей (User TEMP)"
+                      IsChecked="{Binding UserTEMPVulnerabilityAnalyzer, Mode=TwoWay}" />
+
+                    <CheckBox Content="Системные директории (Program Files, System32)"
+                      IsChecked="{Binding SystemDirectoriesVulnerabilityAnalyzer, Mode=TwoWay}" />
+
+                    <CheckBox Content="Временные директории Windows (Windows\\Temp)"
+                      IsChecked="{Binding WindowsTempVulnerabilityAnalyzer, Mode=TwoWay}" />
+
+                    <CheckBox Content="Исполняемые файлы"
+                        IsChecked="{Binding PEVulnerabilityAnalyzer, Mode=TwoWay}" />
+                </StackPanel>
+            </StackPanel>
+        </GroupBox>
+
+
+        <!-- Результаты анализа -->
+        <GroupBox Grid.Row="3" Header="Результаты анализа">
+            <Grid>
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <!-- Прогресс бар -->
+                        <ProgressBar Value="{Binding AnalysisProgress}" 
+                                     Maximum="100" Height="20" Margin="5"
+                                     Visibility="{Binding IsAnalysisRunning, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+
+                        <TextBlock Text="{Binding AnalysisStatusText}" Margin="5"
+                                   Visibility="{Binding IsAnalysisRunning, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+
+                        <!-- Панель с кнопкой "Исправить все" и статусом исправлений -->
+                        <Border Background="LightBlue" CornerRadius="5" Padding="10" Margin="5"
+                                Visibility="{Binding HasVulnerabilities, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <StackPanel>
+                                <!-- Кнопка "Исправить все" -->
+                                <Button Content="🔧 Исправить все уязвимости" 
+                                        Command="{Binding FixAllVulnerabilitiesCommand}"
+                                        IsEnabled="{Binding IsFixingAll, Converter={StaticResource InverseBooleanConverter}}"
+                                        Background="#4CAF50" Foreground="White" FontWeight="Bold"
+                                        Padding="15,8" Margin="0,0,0,10" HorizontalAlignment="Center"
+                                        Visibility="{Binding AreAllVulnerabilitiesFixed, Converter={StaticResource InverseBooleanConverter}}"/>
+
+                                <!-- Прогресс исправления -->
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,10"
+                                            Visibility="{Binding IsFixingAll, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                    <TextBlock Text="🔄 Исправляем уязвимости..." FontStyle="Italic" Foreground="DarkBlue" Margin="0,0,10,0"/>
+                                    <ProgressBar IsIndeterminate="True" Width="200" Height="20"/>
+                                </StackPanel>
+
+                                <!-- Сообщение об успешном исправлении -->
+                                <Border Background="#4CAF50" CornerRadius="3" Padding="10" HorizontalAlignment="Center"
+                                        Visibility="{Binding AreAllVulnerabilitiesFixed, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="✅" FontSize="16" Margin="0,0,10,0"/>
+                                        <TextBlock Text="Все уязвимости исправлены!" 
+                                                   Foreground="White" FontWeight="Bold" FontSize="14"/>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Результаты -->
+                        <ItemsControl ItemsSource="{Binding AnalysisResults}" Margin="5">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="DarkGray" BorderThickness="1" Margin="0,5" Padding="10" CornerRadius="5">
+                                        <StackPanel>
+                                            <!-- Путь к файлу -->
+                                            <TextBlock Text="{Binding FilePath}" FontWeight="Bold" FontSize="14" 
+                                               Foreground="DarkBlue" TextWrapping="Wrap" Margin="0,0,0,10"/>
+
+                                            <!-- Ошибка (если есть) -->
+                                            <TextBlock Text="{Binding Error}" FontWeight="SemiBold" 
+                                               Foreground="Red" TextWrapping="Wrap" Margin="0,0,0,10"
+                                               Visibility="{Binding Error, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+
+                                            <!-- Список проверок уязвимостей -->
+                                            <ItemsControl ItemsSource="{Binding Checks}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Border BorderBrush="LightGray" BorderThickness="1" 
+                                                        Margin="10,2" Padding="8" CornerRadius="3" Background="WhiteSmoke">
+                                                            <StackPanel>
+                                                                <!-- Описание уязвимости -->
+                                                                <TextBlock Text="{Binding Description}" FontWeight="SemiBold" 
+                                                                   TextWrapping="Wrap" Margin="0,0,0,5"/>
+
+                                                                <!-- Уровень серьезности -->
+                                                                <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
+                                                                    <TextBlock Text="Серьезность: " FontWeight="SemiBold"/>
+                                                                    <TextBlock Text="{Binding Severity}">
+                                                                        <TextBlock.Style>
+                                                                            <Style TargetType="TextBlock">
+                                                                                <Style.Triggers>
+                                                                                    <DataTrigger Binding="{Binding Severity}" Value="High">
+                                                                                        <Setter Property="Foreground" Value="Red"/>
+                                                                                        <Setter Property="FontWeight" Value="Bold"/>
+                                                                                    </DataTrigger>
+                                                                                    <DataTrigger Binding="{Binding Severity}" Value="Medium">
+                                                                                        <Setter Property="Foreground" Value="Orange"/>
+                                                                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                                                                                    </DataTrigger>
+                                                                                    <DataTrigger Binding="{Binding Severity}" Value="Low">
+                                                                                        <Setter Property="Foreground" Value="Green"/>
+                                                                                    </DataTrigger>
+                                                                                </Style.Triggers>
+                                                                            </Style>
+                                                                        </TextBlock.Style>
+                                                                    </TextBlock>
+                                                                </StackPanel>
+
+                                                                <TextBlock Text="{Binding Recommendation}" FontStyle="Italic" 
+                                                                    TextWrapping="Wrap" Margin="0,0,0,5"
+                                                                    Visibility="{Binding HasRecommendation, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+
+                                                                <!-- Затронутые SID (если есть) -->
+                                                                <StackPanel Visibility="{Binding HasAffectedSids, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                                                    <TextBlock Text="Затронутые SID:" FontWeight="SemiBold" Margin="0,5,0,2"/>
+                                                                    <ItemsControl ItemsSource="{Binding AffectedSidsWithNames}" Margin="15,0,0,0">
+                                                                        <ItemsControl.ItemTemplate>
+                                                                            <DataTemplate>
+                                                                                <TextBlock Text="{Binding}" FontFamily="Consolas" 
+                                                                                    Foreground="DarkRed" Margin="0,1"/>
+                                                                            </DataTemplate>
+                                                                        </ItemsControl.ItemTemplate>
+                                                                    </ItemsControl>
+                                                                </StackPanel>
+
+                                                                <!-- Затронутые права (если есть) -->
+                                                                <StackPanel Visibility="{Binding HasAffectedRights, Converter={StaticResource BooleanToVisibilityConverter}}" Margin="0,5,0,0">
+                                                                    <TextBlock Text="Затронутые права:" FontWeight="SemiBold" Margin="0,0,0,2"/>
+                                                                    <ItemsControl ItemsSource="{Binding AffectedRights}" Margin="15,0,0,0">
+                                                                        <ItemsControl.ItemTemplate>
+                                                                            <DataTemplate>
+                                                                                <TextBlock Text="{Binding}" FontFamily="Consolas" 
+                                                                                    Foreground="DarkOrange" Margin="0,1"/>
+                                                                            </DataTemplate>
+                                                                        </ItemsControl.ItemTemplate>
+                                                                    </ItemsControl>
+                                                                </StackPanel>
+
+                                                                <!-- Кнопка исправления (если доступна) -->
+                                                                <Button Content="Исправить" Command="{Binding FixCommand}" 
+                                                                IsEnabled="{Binding CanFix}" Margin="0,8,0,0" 
+                                                                HorizontalAlignment="Left" Padding="10,3"
+                                                                Visibility="{Binding CanFix, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+
+                                                                <!-- Статус исправления -->
+                                                                <TextBlock Text="✓ Исправлено" Foreground="Green" FontWeight="Bold" 
+                                                                   Margin="0,5,0,0"
+                                                                   Visibility="{Binding IsFixed, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                                                            </StackPanel>
+                                                        </Border>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+
+                                            <!-- Сообщение если нет проверок -->
+                                            <TextBlock Text="Проверки не выполнялись или список пуст" 
+                                               FontStyle="Italic" Foreground="Gray" Margin="10,5"
+                                               Visibility="{Binding Checks.Count, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </GroupBox>
+
+        <!-- Кнопки управления -->
+        <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+            <Button Content="Начать анализ" 
+                    Command="{Binding StartAnalysisCommand}"
+                    IsEnabled="{Binding IsAnalysisRunning, Converter={StaticResource InverseBooleanConverter}}"
+                    Padding="15,5" Margin="5,0"/>
+
+            <Button Content="Остановить" 
+                    Command="{Binding StopAnalysisCommand}"
+                    IsEnabled="{Binding IsAnalysisRunning}"
+                    Padding="15,5" Margin="5,0"/>
+
+            <Button Content="Очистить результаты" 
+                    Command="{Binding ClearResultsCommand}"
+                    Padding="15,5" Margin="5,0"/>
+
+            <Button Content="Сохранить отчет" 
+                    Command="{Binding SaveReportCommand}"
+                    Padding="15,5" Margin="5,0"/>
+
+            <!--<Button Content="Закрыть" 
+                    IsCancel="True"
+                    Padding="15,5" Margin="5,0"
+                    Click="CloseButton_Click"/>-->
+        </StackPanel>
+    </Grid>
+</Window>
+

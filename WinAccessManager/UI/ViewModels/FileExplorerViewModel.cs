@@ -9,9 +9,11 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows;
 using WinAccessManager.Core.Models;
 using WinAccessManager.UI.Services;
 using WinAccessManager.UI.Views;
+using WinAccessManager.UI.Views.FixVulnerabilitiesViews;
 
 namespace WinAccessManager.UI.ViewModels
 {
@@ -346,7 +348,33 @@ namespace WinAccessManager.UI.ViewModels
                 item.IsChecked = !item.IsChecked;
             }
         }
-     
-        
+
+        //команда для массвого анализа выбранных файлов
+
+        [RelayCommand]
+        private void OpenMultiFileVulnerabilitiesWindow()
+        {
+            // Проверяем, что есть выбранные элементы
+            if (SelectedItems == null || SelectedItems.Count == 0)
+            {
+                //так нельзя(нарушаю MVVM), но пока так
+                MessageBox.Show("Не выбрано ни одного элемента для анализа.");
+                return;
+            }
+
+            // Создаем список путей выбранных файлов/папок
+            var selectedPaths = SelectedItems.Select(item => new KeyValuePair<string, FileItemType>(item.FullPath, item.Type)).ToList();
+
+            // Создаем ViewModel для окна уязвимостей с множественными файлами
+            // Здесь нужно будет создать конструктор, принимающий список путей
+            var vulnerabilitiesViewModel = new MultiFileVulnerabilitiesViewModel(selectedPaths);
+
+            var window = new MultiFileVulnerabilitiesWindow()
+            {
+                DataContext = vulnerabilitiesViewModel
+            };
+
+            window.Show();
+        }
     }
 }
