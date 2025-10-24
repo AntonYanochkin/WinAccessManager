@@ -167,7 +167,7 @@
                                                                    TextWrapping="Wrap" Margin="0,0,0,5"/>
 
                                                                 <!-- Уровень серьезности -->
-                                                                <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
+                                                                <!--<StackPanel Orientation="Horizontal" Margin="0,0,0,5">
                                                                     <TextBlock Text="Серьезность: " FontWeight="SemiBold"/>
                                                                     <TextBlock Text="{Binding Severity}">
                                                                         <TextBlock.Style>
@@ -188,7 +188,7 @@
                                                                             </Style>
                                                                         </TextBlock.Style>
                                                                     </TextBlock>
-                                                                </StackPanel>
+                                                                </StackPanel>-->
 
                                                                 <TextBlock Text="{Binding Recommendation}" FontStyle="Italic" 
                                                                     TextWrapping="Wrap" Margin="0,0,0,5"
@@ -196,12 +196,18 @@
 
                                                                 <!-- Затронутые SID (если есть) -->
                                                                 <StackPanel Visibility="{Binding HasAffectedSids, Converter={StaticResource BooleanToVisibilityConverter}}">
-                                                                    <TextBlock Text="Затронутые SID:" FontWeight="SemiBold" Margin="0,5,0,2"/>
-                                                                    <ItemsControl ItemsSource="{Binding AffectedSidsWithNames}" Margin="15,0,0,0">
+                                                                    <TextBlock Text="Имена/SID с неправильно настроенными правами:" FontWeight="SemiBold" Margin="0,5,0,2"/>
+                                                                    <ItemsControl ItemsSource="{Binding AffectedRulesInfo}" Margin="15,0,0,0">
                                                                         <ItemsControl.ItemTemplate>
                                                                             <DataTemplate>
-                                                                                <TextBlock Text="{Binding}" FontFamily="Consolas" 
-                                                                                    Foreground="DarkRed" Margin="0,1"/>
+                                                                                <StackPanel>
+                                                                                    <TextBlock Text="{Binding AccountName}" 
+                                                                                        FontFamily="Consolas"
+                                                                                        Foreground="DarkRed" Margin="0,1"/>
+                                                                                    <TextBlock Text="{Binding Sid}" 
+                                                                                        FontFamily="Consolas"
+                                                                                        Foreground="DarkRed" Margin="0,1"/>
+                                                                                </StackPanel>
                                                                             </DataTemplate>
                                                                         </ItemsControl.ItemTemplate>
                                                                     </ItemsControl>
@@ -210,10 +216,10 @@
                                                                 <!-- Затронутые права (если есть) -->
                                                                 <StackPanel Visibility="{Binding HasAffectedRights, Converter={StaticResource BooleanToVisibilityConverter}}" Margin="0,5,0,0">
                                                                     <TextBlock Text="Затронутые права:" FontWeight="SemiBold" Margin="0,0,0,2"/>
-                                                                    <ItemsControl ItemsSource="{Binding AffectedRights}" Margin="15,0,0,0">
+                                                                    <ItemsControl ItemsSource="{Binding AffectedRulesInfo}" Margin="15,0,0,0">
                                                                         <ItemsControl.ItemTemplate>
                                                                             <DataTemplate>
-                                                                                <TextBlock Text="{Binding}" FontFamily="Consolas" 
+                                                                                <TextBlock Text="{Binding Rights}" FontFamily="Consolas" 
                                                                                     Foreground="DarkOrange" Margin="0,1"/>
                                                                             </DataTemplate>
                                                                         </ItemsControl.ItemTemplate>

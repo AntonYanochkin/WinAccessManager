@@ -21,6 +21,10 @@ namespace WinAccessManager.UI.ViewModels
         private FileSystemVulnerabilityScanner scanner;
         private List<IVulnerabilityAnalyzer> _analyzers = new();
         private CancellationTokenSource _cancellationTokenSource;
+        /// <summary>
+        /// Хранит <see cref="System.Collections.Generic.KeyValuePair{TKey, TValue}"/>, 
+        /// где TKey это путь к файлу, а TValue его тип (<see cref="FileItemType"/>).
+        /// </summary>
         public ObservableCollection<KeyValuePair<string, FileItemType>> SelectedItems { get; set; } = new();
 
         [ObservableProperty]
@@ -36,7 +40,7 @@ namespace WinAccessManager.UI.ViewModels
         private string _analysisStatusText = "";
         //!!!!
         [ObservableProperty]
-        private ObservableCollection<FileVulnerabilityReport> _analysisResults = new();
+        private ObservableCollection<FileVulnerabilityReportViewModel> _analysisResults = new();
 
         // Новые свойства для функции "Исправить все"
         [ObservableProperty]
@@ -83,7 +87,7 @@ namespace WinAccessManager.UI.ViewModels
 
             if (selectedPaths != null)
             {
-                foreach (var path in selectedPaths)
+                foreach (KeyValuePair<string, FileItemType> path in selectedPaths)
                 {
                     SelectedItems.Add(path);
                 }
@@ -124,7 +128,7 @@ namespace WinAccessManager.UI.ViewModels
         /// Возвращает общее количество найденных уязвимостей во всех результатах анализа.
         /// </summary>
         /// <remarks>
-        /// Метод агрегирует все проверки (<see cref="VulnerabilityCheck"/>), содержащиеся 
+        /// Метод агрегирует все проверки (<see cref="VulnerabilityCheckViewModel"/>), содержащиеся 
         /// в коллекции <see cref="AnalysisResults"/>, и подсчитывает их общее количество.
         /// Игнорируются результаты, в которых список проверок равен <c>null</c>.
         /// </remarks>
@@ -149,7 +153,7 @@ namespace WinAccessManager.UI.ViewModels
         /// <returns>
         /// Перечисление уязвимостей, доступных для автоматического исправления.
         /// </returns>
-        private IEnumerable<VulnerabilityCheck> GetFixableVulnerabilities()
+        private IEnumerable<VulnerabilityCheckViewModel> GetFixableVulnerabilities()
         {
             return AnalysisResults 
                 .Where(r => r.Checks != null)
@@ -165,7 +169,7 @@ namespace WinAccessManager.UI.ViewModels
             {
                 IsFixingAll = true;
                 
-                IEnumerable<VulnerabilityCheck> fixableVulnerabilities = GetFixableVulnerabilities();
+                IEnumerable<VulnerabilityCheckViewModel> fixableVulnerabilities = GetFixableVulnerabilities();
 
                 if (!fixableVulnerabilities.Any())
                 {
@@ -182,7 +186,7 @@ namespace WinAccessManager.UI.ViewModels
 
                 if (result != MessageBoxResult.Yes) return;
                 //выполняем исправление
-                await Task.Run(() =>
+                await Task.Run(async () =>
                 {
                     Parallel.ForEach(fixableVulnerabilities, vulnerability =>
                     {
@@ -190,7 +194,7 @@ namespace WinAccessManager.UI.ViewModels
                         {
                             if (vulnerability.CanFix && !vulnerability.IsFixed)
                             {
-                                Application.Current.Dispatcher.Invoke(() =>
+                                Application.Current.Dispatcher.Invoke(async () =>
                                 {
                                     List<FileSystemAccessRule> fileSystemAccessRules = vulnerability.VulnerableFileSystemAccessRules;
                                     //Если ты хочешь получить AuthorizationRuleCollection, можешь создать пустой FileSecurity и
@@ -205,7 +209,8 @@ namespace WinAccessManager.UI.ViewModels
                                             security.AddAccessRule(rule);
                                         }
                                     AuthorizationRuleCollection authRulesCollection = security.GetAccessRules(true, true, typeof(SecurityIdentifier));
-                                    vulnerability.Analyzer.Fix( vulnerability.FullPath, authRulesCollection);
+                                    //vulnerability.Analyzer.Fix( vulnerability.FullPath, authRulesCollection);
+                                    await vulnerability.FixCommand.ExecuteAsync(null);
                                     //как только это добавил - появилась надпись о том, что все исправлены,
                                     //на месте "Исправить все уязвимости". Надо обдумать почему
                                     vulnerability.IsFixed = true;
@@ -247,7 +252,7 @@ namespace WinAccessManager.UI.ViewModels
             if (HasVulnerabilities)
             {
                 //Собираю все проверки в одну коллекцию
-                IEnumerable<VulnerabilityCheck> allVulnerabilities = AnalysisResults
+                IEnumerable<VulnerabilityCheckViewModel> allVulnerabilities = AnalysisResults
                     .Where(r => r.Checks != null)
                     .SelectMany(r => r.Checks);
                 //если уязвимости есть и все они помечены как IsFixed, тогда AreAllVulnerabilitiesFixed = true
@@ -378,7 +383,7 @@ namespace WinAccessManager.UI.ViewModels
                 {
                     foreach (var item in report)
                     {
-                        AnalysisResults.Add(item);
+                        AnalysisResults.Add(new FileVulnerabilityReportViewModel(item));
                     }
                 });
 
