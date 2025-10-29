@@ -68,16 +68,16 @@
                 <TextBlock Text="Выберите анализаторы для проверки:" FontWeight="Bold" Margin="5,5,5,5"/>
 
                 <StackPanel Margin="10,0,0,0">
-                    <CheckBox Content="Анализ конфигурационных файлов"
-                      IsChecked="{Binding ConfigFileVulnerabilityAnalyzer, Mode=TwoWay}" />
+                    <!--<CheckBox Content="Анализ конфигурационных файлов"
+                      IsChecked="{Binding ConfigFileVulnerabilityAnalyzer, Mode=TwoWay}" />-->
 
                     <CheckBox Content="Избыточные права (Everyone, Authenticated Users)"
                       IsChecked="{Binding ExcessiveAccessForCommonGroupsVulnerabilityAnalyzer, Mode=TwoWay}" />
 
                     <!--<CheckBox Content="Права на корень диска"
-                      IsChecked="{Binding PublicRootFolderVulnerabilityAnalyzer, Mode=TwoWay}" />-->
+                      IsChecked="{Binding PublicRootFolderVulnerabilityAnalyzer, Mode=TwoWay}" />
 
-                    <!--<CheckBox Content="Проверка реестра"
+                    <CheckBox Content="Проверка реестра"
                       IsChecked="{Binding RegistryVulnerabilityAnalyzer, Mode=TwoWay}" />-->
 
                     <CheckBox Content="Временные каталоги пользователей (User TEMP)"
@@ -89,8 +89,8 @@
                     <CheckBox Content="Временные директории Windows (Windows\\Temp)"
                       IsChecked="{Binding WindowsTempVulnerabilityAnalyzer, Mode=TwoWay}" />
 
-                    <CheckBox Content="Исполняемые файлы"
-                        IsChecked="{Binding PEVulnerabilityAnalyzer, Mode=TwoWay}" />
+                    <!--<CheckBox Content="Исполняемые файлы"
+                        IsChecked="{Binding PEVulnerabilityAnalyzer, Mode=TwoWay}" />-->
                 </StackPanel>
             </StackPanel>
         </GroupBox>

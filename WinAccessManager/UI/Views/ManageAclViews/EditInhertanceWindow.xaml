@@ -7,7 +7,7 @@
         xmlns:selectors="clr-namespace:WinAccessManager.UI.Resources.Selectors"
         xmlns:converters="clr-namespace:WinAccessManager.UI.Resources.Converters"
         mc:Ignorable="d"
-        Title="EditInhertanceWindow" Height="450" Width="800">
+        Title="EditInhertanceWindow" Height="250" Width="500">
     <Window.Resources>
         <converters:EnumToBoolConverter x:Key="EnumToBoolConverter" />
     </Window.Resources>

@@ -143,10 +143,10 @@ FolderTemplate="{StaticResource FolderTemplate}" />
                 <RowDefinition Height="*" MaxHeight="430"/>
                 <!-- эффективные права -->
             </Grid.RowDefinitions>
-            <TextBlock Text="выбрать субъект" FontWeight="Bold" FontSize="16"/>
+            <!--<TextBlock Text="Выбрать субъект" FontWeight="Bold" FontSize="16"/>-->
             <!-- Верхняя часть -->
             <StackPanel Grid.Row="0">
-                <TextBlock Text="выбрать субъект" FontWeight="Bold" FontSize="16"/>
+                <TextBlock Text="Выбрать субъект безопасности" FontWeight="Bold" FontSize="16"/>
                 <ComboBox ItemsSource="{Binding UserAccounts}"
                   DisplayMemberPath="Display"
                   SelectedItem="{Binding SelectedAccount, Mode=TwoWay}"
