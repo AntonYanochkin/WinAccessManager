@@ -8,13 +8,14 @@ using WinAccessManager.UI.ViewModels;
 
 namespace WinAccessManager.Core.Models
 {
+    /// <summary>
+    /// Результат который возвращает метод <see cref="Analyzers.IVulnerabilityAnalyzer.Fix(string, AuthorizationRuleCollection, VulnerabilityCheck?)"/> из <see cref="Analyzers.IVulnerabilityAnalyzer"/>
+    /// </summary>
     class FixResult
     {
         public bool Success { get; set; }
         public string Message { get; set; }
-        /// <summary>
-        /// Ломает принцип mvvm но пофиг - потом исправлю. Например на FileSystemAccessRule(AuthorizationRule или на AccessRule как юуд-то не то)
-        /// </summary>
+        
 
         public List<FileSystemAccessRule> UpdatedAcls { get; set; }  // Если нужно вернуть обновлённые ACL
         //Пока нигде не используется

@@ -410,20 +410,6 @@ namespace WinAccessManager.UI.ViewModels
         //    }
         //}
 
-
-
-
-
-        //[RelayCommand]
-        //private void OpenRightsWindow2()
-        //{
-        //    var vm = new AccessRightsViewModel2(this.FullPath, this.Type);
-        //    var window = new FileRightsWindow2()
-        //    {
-        //        DataContext = vm
-        //    };
-        //    window.Show();
-        //}
         [RelayCommand]
         private void OpenRightsWindow()
         {
@@ -434,16 +420,5 @@ namespace WinAccessManager.UI.ViewModels
             };
             window.Show();
         }
-        //[RelayCommand]
-        //private void OpenVulnerabilities()
-        //{
-        //    var fileAccessRightsViewModel = new AccessRightsViewModel2(this.FullPath, this.Type);
-        //    var vulnerabilitiesModel = new VulnerabilitiesViewModel(fileAccessRightsViewModel);
-        //    var window = new VulnerabilitiesWindow()
-        //    {
-        //        DataContext = vulnerabilitiesModel
-        //    };
-        //    window.Show();
-        //}
     }
 }

@@ -37,16 +37,17 @@ namespace WinAccessManager.Core.Services
                 // Применяем изменения
                 PermissionService.SetAccessControlList(path, security);
             }
-            catch (UnauthorizedAccessException ex)
-            {
-                //Потом добавь логгер
-                _ = ex; // чтобы компилятор не ругался
-            }
-            catch (Exception ex)
-            {
-                _ = ex; // чтобы компилятор не ругался
-                //Потом добавь логгер
-            }
+            catch (Exception ex) { throw ex; }
+            //catch (UnauthorizedAccessException ex)
+            //{
+            //    //Потом добавь логгер
+            //    _ = ex; // чтобы компилятор не ругался
+            //}
+            //catch (Exception ex)
+            //{
+            //    _ = ex; // чтобы компилятор не ругался
+            //    //Потом добавь логгер
+            //}
         }
         /// <summary>
         /// Добавляет новое правило доступа (ACE) для указанного файла или директории.

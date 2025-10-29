@@ -15,7 +15,6 @@ namespace WinAccessManager.UI.Resources.Selectors
         public DataTemplate FolderTemplate { get; set; }
         public override DataTemplate SelectTemplate(object item, DependencyObject container)
         {
-            //MessageBox.Show(item?.GetType().Name); // или Debug.WriteLine
             return item switch
             {
                 DirectoryAccessRuleViewModel => FolderTemplate,

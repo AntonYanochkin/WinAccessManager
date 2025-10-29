@@ -75,6 +75,7 @@ namespace WinAccessManager.UI.ViewModels
         public bool ReadExtendedAttributes { get; set; }
         public bool WriteAttributes { get; set; }
         public bool WriteExtendedAttributes { get; set; }
+        //Это только для папок
         //public bool CreateFiles { get; set; }
         //public bool CreateFolders { get; set; }
         //public bool DeleteSubfoldersAndFiles { get; set; }
@@ -150,8 +151,8 @@ namespace WinAccessManager.UI.ViewModels
         [RelayCommand]
         private void Save()
         {
-            // Сохрани изменения тут
-            // Можешь вызвать какое-то событие или использовать Messenger
+            // Сохраняю изменения тут
+            // Можно вызвать какое-то событие или использовать Messenger
             SaveImpl();
         }
         /// <summary>
@@ -177,29 +178,5 @@ namespace WinAccessManager.UI.ViewModels
             else
                 return rights & ~flag; // Удаляем флаг
         }
-        //public virtual FileSystemAccessRule CreateFileSystemAccessRule(AccessControlType accessControlType)
-        //{
-        //    // Реализация по умолчанию
-        //    throw new NotImplementedException("Нужно переопределить в наследнике");
-        //}
-        //public virtual FileSystemAccessRule EditFileSystemAccessRule()
-        //{
-        //    // Реализация по умолчанию
-        //    throw new NotImplementedException("Нужно переопределить в наследнике");
-        //}
-        //[RelayCommand]
-        //private void DeleteACE()
-        //{
-        //    PermissionService.Delete(this.FullPath, this.OriginalRule);
-        //    RaiseAceChanged();
-        //}
-        //[RelayCommand]
-        //private void OverrideAllowWithDeny()
-        //{
-        //    var security = PermissionService.GetSecurity(this.FullPath);
-        //    PermissionService.OverrideAllowRuleWithDeny(this.FullPath, this.OriginalRule, security);
-        //    RaiseAceChanged();
-        //}
-
     }
 }

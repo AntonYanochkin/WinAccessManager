@@ -6,6 +6,10 @@ using System.Threading.Tasks;
 
 namespace WinAccessManager.Core.Models
 {
+    /// <summary>
+    /// Представляет учётную запись пользователя или группу в системе.
+    /// Используется для отображения информации о владельцах и правах доступа.
+    /// </summary>
     public class UserAccount
     {
         public string Name { get; set; }     // Имя: User1, Admin и т.п. 

@@ -41,7 +41,11 @@ namespace WinAccessManager.UI.Helpers
         private const uint SHGFI_ICON = 0x000000100;
         private const uint SHGFI_SMALLICON = 0x000000001;
         private const uint SHGFI_LARGEICON = 0x000000000;
-
+        /// <summary>
+        /// Получает маленькую иконку, указанного файлом
+        /// </summary>
+        /// <param name="path">Путь к файлу или папке, для которых требуется иконка</param>
+        /// <returns></returns>
         public static ImageSource GetSmallIcon(string path)
         {
             return GetIcon(path, true);
@@ -51,7 +55,12 @@ namespace WinAccessManager.UI.Helpers
         {
             return GetIcon(path, false);
         }
-
+        /// <summary>
+        /// Получает иконку, связанную с указанным файлом или каталогом
+        /// </summary>
+        /// <param name="path">Путь к файлу или папке, для которых требуется иконка</param>
+        /// <param name="small">Если true — возвращается маленькая иконка (16x16), иначе — большая (32x32 и более)</param>
+        /// <returns></returns>
         private static ImageSource GetIcon(string path, bool small)
         {
             SHFILEINFO shinfo = new SHFILEINFO();

@@ -12,6 +12,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using WinAccessManager.Core.Models;
 using WinAccessManager.Core.Models.Analyzers;
+using WinAccessManager.Core.Models.Reports;
 using WinAccessManager.Core.Services;
 
 namespace WinAccessManager.UI.ViewModels
@@ -263,39 +264,7 @@ namespace WinAccessManager.UI.ViewModels
                 AreAllVulnerabilitiesFixed = false;
             }
         }
-        //private void InitializeFixCommandsForReports(List<FileVulnerabilityReport> reports)
-        //{
-        //    // Это может быть долгой операцией, поэтому делаем параллельно
-        //    Parallel.ForEach(reports, report =>
-        //    {
-        //        if (report.Checks != null)
-        //        {
-        //            foreach (var check in report.Checks)
-        //            {
-        //                try
-        //                {
-        //                    var itemType = PermissionService.IsDirectory(report.FilePath)
-        //                        ? FileItemType.Directory
-        //                        : FileItemType.File;
-        //                    var accessRights = new AccessRightsViewModel2(report.FilePath, itemType);
-
-        //                    check.InitializeFixCommand(
-        //                        report.FilePath,
-        //                        _analyzers.First(),
-        //                        accessRights.AllACLs.ToList()
-        //                    );
-        //                }
-        //                catch (Exception ex)
-        //                {
-        //                    System.Diagnostics.Debug.WriteLine($"Ошибка инициализации FixCommand для {report.FilePath}: {ex.Message}");
-        //                }
-        //            }
-        //        }
-        //    });
-        //}
-        /// <summary>
-        /// Останавливает анализ. Использует для этого cancelation token
-        /// </summary>
+        
         [RelayCommand]
         private void StopAnalysis()
         {
@@ -358,8 +327,8 @@ namespace WinAccessManager.UI.ViewModels
                 if (UserTEMPVulnerabilityAnalyzer)
                     _analyzers.Add(new UserTEMPVulnerabilityAnalyzer());
 
-                //if (SystemDirectoriesVulnerabilityAnalyzer)
-                //    _analyzers.Add(new SystemDirectoriesVulnerabilityAnalyzer());
+                if (SystemDirectoriesVulnerabilityAnalyzer)
+                    _analyzers.Add(new SystemDirectoriesVulnerabilityAnalyzer());
 
                 if (WindowsTempVulnerabilityAnalyzer)
                     _analyzers.Add(new WindowsTempVulnerabilityAnalyzer());
@@ -405,6 +374,64 @@ namespace WinAccessManager.UI.ViewModels
                 IsAnalysisRunning = false;
                 _cancellationTokenSource?.Dispose();
                 _cancellationTokenSource = null;
+            }
+        }
+        [RelayCommand]
+        private async Task SaveReportAsync()
+        {
+            if (AnalysisResults.Count == 0)
+            {
+                MessageBox.Show("Нет данных для сохранения", "Информация",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+            // Диалог выбора формата и пути
+            var saveFileDialog = new Microsoft.Win32.SaveFileDialog
+            {
+                Title = "Сохранить отчет",
+                Filter = "CSV файлы (*.csv)|*.csv|PDF файлы (*.pdf)|*.pdf|txt файлы(*.txt)|*.txt",
+                FileName = "vulnerability_report"
+            };
+
+            if (saveFileDialog.ShowDialog() != true)
+                return;
+            try
+            {
+                string filePath = saveFileDialog.FileName;
+                string extension = System.IO.Path.GetExtension(filePath).ToLower();
+
+                await Task.Run(() =>
+                {
+
+                    List<FileVulnerabilityReport> reports = new List<FileVulnerabilityReport>();
+                    foreach (var vm in AnalysisResults)
+                    {
+                        reports.Add(vm.Model);
+                    }
+
+                    switch (extension)
+                    {
+                        case ".txt":
+                            ReportService.GenerateTextReport(reports, filePath);
+                            break;
+                        case ".csv":
+                            ReportService.GenerateCsvReport(reports, filePath);
+                            break;
+                        case ".pdf":
+                            ReportService.GeneratePdfReport(reports, filePath);
+                            break;
+                        default:
+                            throw new NotSupportedException($"Неподдерживаемый формат файла: {extension}");
+                    }
+                });
+
+                MessageBox.Show("Отчет успешно сохранен", "Успех",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Ошибка при сохранении отчета: {ex.Message}", "Ошибка",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
     }

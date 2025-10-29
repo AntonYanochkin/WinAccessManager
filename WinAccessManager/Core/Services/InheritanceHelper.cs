@@ -11,55 +11,6 @@ namespace WinAccessManager.Core.Services
 {
     internal class InheritanceHelper
     {
-        //// Тип источника наследования
-        //[StructLayout(LayoutKind.Sequential)]
-        //struct INHERITED_FROMW
-        //{
-        //    public int GenerationGap;
-        //    [MarshalAs(UnmanagedType.LPWStr)]
-        //    public string AncestorName;
-        //}
-
-        //// P/Invoke сигнатура GetInheritanceSourceW
-        //[DllImport("advapi32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
-        //static extern uint GetInheritanceSourceW(
-        //    string pObjectName,
-        //    uint ObjectType,
-        //    byte[] SecurityDescriptor,
-        //    bool IsContainer,
-        //    IntPtr[] pObjectClassGuids,
-        //    uint GuidCount,
-        //    IntPtr pAcl,
-        //    IntPtr pfnArray,
-        //    ref GenericMapping pGenericMapping,
-        //    [Out] INHERITED_FROMW[] pInheritArray
-        //);
-
-        //// GenericMapping нужен для корректного преобразования прав
-        //[StructLayout(LayoutKind.Sequential)]
-        //struct GenericMapping
-        //{
-        //    public uint GenericRead;
-        //    public uint GenericWrite;
-        //    public uint GenericExecute;
-        //    public uint GenericAll;
-        //}
-
-        //public static string? GetAceInheritanceSource(FileSystemAccessRule targetRule, string path)
-        //{
-        //    // Шаги:
-        //    // 1. Получить RawSecurityDescriptor файла/папки (File.GetAccessControl).
-        //    // 2. Преобразовать в self-relative бинарный SecurityDescriptor.
-        //    // 3. Извлечь ACL и вызвать GetInheritanceSourceW.
-        //    // 4. Пройтись по INHERITED_FROMW[] и найти тот, что относится к твоему ACE.
-
-        //    // ⚠️ Здесь код будет длинный — реально надо маршалить SID, SD и ACL.
-        //    // Я оставил каркас, чтобы показать структуру вызова.
-        //    // Готового метода «из коробки» в C# нет.
-
-        //    throw new NotImplementedException("Нужно реализовать маршаллинг ACL + вызов GetInheritanceSourceW.");
-        //} 
-        // --- WinAPI related constants & structs ---
         enum SE_OBJECT_TYPE : uint
         {
             SE_UNKNOWN_OBJECT_TYPE = 0,
@@ -269,6 +220,12 @@ namespace WinAccessManager.Core.Services
         }
 
         // Простая функция сравнения правил — сравнением ключевых свойств
+        /// <summary>
+        /// Сравнивает два праивла доступа <see cref="FileSystemAccessRule"/> на совпадение
+        /// </summary>
+        /// <param name="a">Первое правило доступа</param>
+        /// <param name="b">Второе правило доступа</param>
+        /// <returns><c>true</c>, если оба правила идентичны по SID, правам, типу доступа, наследованию и флагам распространения; иначе <c>false</c>.</returns>
         static bool IsSameRule(FileSystemAccessRule a, FileSystemAccessRule b)
         {
             if (a == null || b == null) return false;
